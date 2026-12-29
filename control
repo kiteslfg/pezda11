@@ -1,0 +1,9 @@
+Package: com.kai.deadzone
+Name: DeadZone
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Description: Shrinks UIKit viewport above a dead bottom touchscreen strip with live slider in Settings.
+Maintainer: Kai
+Author: Kai
+Section: Tweaks
+Depends: ellekit | mobilesubstrate, preferenceloader
