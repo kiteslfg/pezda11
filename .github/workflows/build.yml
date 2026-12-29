@@ -6,17 +6,25 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Theos and SDKs
+      - name: Install build dependencies
         run: |
-          brew install ldid xz dpkg
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential fakeroot rsync curl perl git libxml2 xz-utils dpkg
+
+      - name: Install Theos, Linux iOS toolchain, and SDKs
+        run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
-          mkdir -p "$HOME/theos/sdks"
-          curl -sSL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz | tar -xz -C "$HOME/theos/sdks" --strip-components=1
+          mkdir -p "$HOME/theos/toolchain" "$HOME/theos/sdks"
+          curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz \
+            | tar -xJf - -C "$HOME/theos/toolchain/"
+          curl -fsSL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz \
+            | tar -xz -C "$HOME/theos/sdks" --strip-components=1
 
       - name: Build rootless package
         env:
